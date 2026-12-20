@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Angle · Card Specification Book · v9</title>
+<style>
+:root{
+ --ink:#20252b;--muted:#69727d;--paper:#f5f3ef;--panel:#fffdfa;--line:#dedbd4;
+ --news:#a65a41;--news-dark:#4a2418;--news-pale:#f1dfd7;
+ --response:#bfa85f;--response-dark:#4a3a12;--response-pale:#f2ead0;
+ --char:#4f7a9c;--char-dark:#1b2e42;--char-pale:#d9e5ee;
+ --good:#32745b;--warn:#a16a1c;--bad:#9a4a42;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#172432,#344b5c);color:#f7f7f4;padding:30px max(22px,calc((100% - 1180px)/2))}
+header .eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:#c8d6df}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.15;margin:8px 0}
+header p{max-width:850px;color:#dbe2e6;margin:10px 0 0}
+main{max-width:1180px;margin:24px auto;padding:0 18px 70px}
+.notice{border:1px solid #dfcba0;background:#fff8e8;padding:13px 16px;border-radius:12px;margin-bottom:18px}
+.notice strong{color:#76551c}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric b{display:block;font-size:14px;margin-bottom:4px}
+.metric small{color:var(--muted)}
+.metric .direction{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--good)}
+.metric.cost .direction{color:var(--warn)}
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(245,243,239,.94);backdrop-filter:blur(12px);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);border-radius:999px;padding:9px 15px;background:#fffdfa;color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:#243746;color:white;border-color:#243746}
+section{margin-top:28px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+h2{font-size:23px;margin:0}
+.section-head p{color:var(--muted);margin:3px 0 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #1b29300b}
+.card-top{padding:14px 17px;color:white}
+.news .card-top{background:linear-gradient(110deg,var(--news-dark),var(--news))}
+.response .card-top{background:linear-gradient(110deg,var(--response-dark),var(--response));color:#fffdf3}
+.character .card-top{background:linear-gradient(110deg,var(--char-dark),var(--char))}
+.kicker{font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.85}
+.card h3{margin:4px 0 0;font-size:18px;line-height:1.25}
+.card-body{padding:15px 17px}
+.story{color:#424a51;margin:7px 0 12px}
+.label{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin:13px 0 5px}
+.clues{padding-left:20px;margin:4px 0}
+.clues li{padding:3px 0}
+.truth{border-top:1px dashed var(--line);margin-top:13px;padding-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.truth .truth-state{font-weight:800;color:var(--news-dark)}
+.truth .truth-note{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}
+.stat{background:#f2f0eb;border-radius:9px;padding:8px;text-align:center}
+.stat span{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+.multiplier{background:var(--news-pale)}
+.response .stats .stat{background:var(--response-pale)}
+.response .desc{margin:8px 0 0;color:#555d62;font-size:13px}
+.character .card-body{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.character .bio{grid-column:1/-1;color:#4b555d}
+.character .motto{grid-column:1/-1;font-style:italic;color:#52616b;border-left:3px solid var(--char);padding-left:10px}
+.ability{border-radius:10px;padding:10px;background:var(--char-pale);font-size:13px}
+.ability.weak{background:#f3e8e4}
+.ability b{display:block;font-size:10px;letter-spacing:.08em;margin-bottom:3px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:10px;border-radius:999px;padding:4px 8px;background:#efeee9;color:#5a6269;font-weight:700}
+.judge-note{border-left:3px solid var(--warn);padding:8px 10px;background:#fbf5e9;color:#5f543f;font-size:12px;margin-top:10px}
+.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted)}
+.matrix-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}.matrix{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}.matrix th,.matrix td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.matrix th{background:#eae7df;color:#39434b;font-size:11px}.matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:700}.matrix .winner{background:#e7f1eb;font-weight:800;color:#245b43}.matrix .priority{white-space:nowrap;color:#5c6470}.matrix .cell-title{display:block;font-weight:700}.matrix .cell-attrs{display:block;color:var(--muted);font-variant-numeric:tabular-nums}.matrix .cell-score{display:block;margin-top:3px;font-weight:800;font-size:14px}.footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.section-head{display:block}.character .card-body{grid-template-columns:1fr}.character .bio,.character .motto{grid-column:auto}}
+@media print{.toolbar{display:none}body{background:white}.card{break-inside:avoid;box-shadow:none}.cards{grid-template-columns:1fr 1fr}main{max-width:none}}
+
+/* Integrated Judge, Audience and presentation guide */
+.guide-nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:12px;background:#ebe8e1;border:1px solid var(--line);border-radius:12px}
+.guide-nav a{font-size:12px;font-weight:700;color:#243746;text-decoration:none;background:#fffdfa;border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.guide-section{margin-top:28px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.guide-section h2{margin:0 0 6px;font-size:23px}
+.guide-section h3{font-size:17px;margin:20px 0 8px}
+.guide-lead{color:var(--muted);margin:0 0 14px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.guide-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.guide-card{background:#f7f5f0;border:1px solid var(--line);border-radius:11px;padding:13px}
+.guide-card b{display:block;margin-bottom:5px}
+.guide-card p{margin:0;color:#59636b;font-size:13px}
+.guide-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0 16px}
+.guide-table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+.guide-table th,.guide-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.guide-table th{background:#eae7df}
+.guide-table tr:last-child td{border-bottom:0}
+.guide-callout{background:#eaf0eb;border-left:4px solid var(--good);padding:12px 14px;border-radius:8px;margin:13px 0;font-size:13px}
+.guide-warning{background:#fbf5e9;border-left-color:var(--warn)}
+.guide-section li{margin:5px 0}
+.guide-tag{display:inline-block;background:#e5ece7;color:#315c4c;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;margin-bottom:7px}
+@media(max-width:760px){.guide-grid,.guide-two{grid-template-columns:1fr}.guide-section{padding:15px}}
+@media print{.guide-nav{display:none}.guide-section{break-inside:avoid}}
+
+.matrix .neg{background:#f3e1de;color:#8a3b33;font-weight:800}.matrix th .small{font-weight:400}
+[id]{scroll-margin-top:90px}
+.quick{display:grid;grid-template-columns:1fr 1.32fr;align-items:center;gap:clamp(16px,3vw,40px);margin:18px 0 25px}
+.quick h2{line-height:1.15;font-size:clamp(23px,3.8vw,33px);margin:10px 0 16px}
+.quick h2 span{font-size:.76em;display:inline-block;margin-top:6px;color:#304c62}.quick .steps{padding-left:19px}
+.bands{display:grid;grid-template-columns:1.35fr repeat(5,1fr);padding:10px 12px;gap:6px;text-align:center;background:#e5ebee;font-size:clamp(12px,1.3vw,14px);border-radius:8px;color:#324d62}.bands b{text-align:left}
+.quick li{margin:8px 0}
+.quick a,.notice a{color:#20566b;font-weight:bold}
+.quick .hint{font-size:13px;color:#425870}
+header .by{color:#ffcb78;font-size:14px}
+#balance table{font-variant-numeric:tabular-nums}
+#balance .compare tr:nth-child(4) td{background:#e2eee7;font-weight:700}
+@media(max-width:850px){.quick{grid-template-columns:1fr;gap:0}}
+@media print{.quick{display:block}.guide-section{break-inside:auto}.quick a{display:none}.guide-table{min-width:0}tr,.guide-card,.guide-callout,#scoreDemo{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">THE POWER OF MEDIA · THE ANGLE · RULES V9</div>
+ <h1>The Angle · Card Specification Book</h1>
+ <p>Breaking News, Response Cards and Characters · Four seats · Ten headlines</p>
+ <p class="by">Naeim Armeshi &nbsp;·&nbsp; Kiarad Koohsarian</p>
+</header>
+<main>
+ <div class="notice"><strong>Opening count</strong> &nbsp; 4 players × 5 AP &nbsp;+&nbsp; 50 AP in the Audience Pool &nbsp;=&nbsp; 70 AP. &nbsp; <a href="#judgeAudience">Scoring</a> · <a href="#economy">Transfers</a> · <a href="#balance">Balance tests</a> · <a href="#matrixSection">Score matrix</a></div>
+ <section class="quick" id="try">
+ <div><span class="guide-tag">SCORING AT THE TABLE</span>
+ <h2>Final Score<br><span>= Card Score + Judge adjustment</span></h2>
+ <div class="bands"><b>Judge</b><span>0–1</span><span>2–3</span><span>4–6</span><span>7–8</span><span>9–10</span><b>Effect</b><strong>−2</strong><strong>−1</strong><strong>0</strong><strong>+1</strong><strong>+2</strong></div>
+ <ol class="steps">
+ <li>Keep the full Card Score. Apply the judge’s adjustment once.</li>
+ <li>With AP in the Audience Pool, collect losses first. Pay the largest positive score, then the next, until the pool runs out.</li>
+ <li>If the pool starts empty, compare each pair of Final Scores. The lower scorer pays the difference to the higher one.</li>
+ </ol>
+ <p class="hint">With 10 AP left, P1 scores 9, P2 scores 6 and P3 scores 7. P1 takes 9 AP. P3 takes the last AP. P2 receives 0. No second settlement occurs.</p>
+ </div>
+ <div id="scoreDemo"></div>
+ </section>
+
+ <section>
+  <div class="section-head"><div><h2>Shared numeric system</h2><p>Every Response Card is a general media action that can be applied to any Breaking News card.</p></div></div>
+  <div class="metrics">
+   <div class="metric"><b>Speed</b><small>How quickly the outlet can act or publish. Higher is better.</small><div class="direction">Higher = stronger</div></div>
+   <div class="metric"><b>Accuracy</b><small>How reliably the response represents or verifies the information. Higher is better.</small><div class="direction">Higher = stronger</div></div>
+   <div class="metric cost"><b>Cost</b><small>Time, effort and resources required to carry out the response. Higher means more expensive.</small><div class="direction">Lower = more efficient</div></div>
+  </div>
+  <p class="small">Each base attribute ranges from 1 to 5. The card fronts appear below. All cards in a deck use the same unmarked back.</p>
+ </section>
+
+ <nav class="toolbar" aria-label="Card sections">
+  <button data-view="all" aria-pressed="true">All cards</button>
+  <button data-view="news" aria-pressed="false">Breaking News · 10</button>
+  <button data-view="responses" aria-pressed="false">Response Cards · 40</button>
+  <button data-view="characters" aria-pressed="false">Characters · 6</button>
+ </nav>
+
+ <section id="matrixSection">
+  <div class="section-head"><div><h2>Card Score formula & matrix</h2><p>Any Response Card can be played on any Breaking News. The hidden news multipliers decide which card fits best.</p></div></div>
+  <div class="notice"><strong>Card Score = Speed × S + Accuracy × A − Cost × C.</strong> S, A and C are the story weights for urgency, accuracy and resource pressure. Round the result once, with half points going up, including −1.5 to −1. The Judge reveals these weights after the cards are shown.</div>
+  <p class="small">The matrix shows raw Card Scores before judging or character powers. Green marks the best base result for that story. Red marks negative scores.</p>
+  <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+  <p class="small" id="matrixStat"></p>
+ </section>
+ <section id="newsSection">
+  <div class="section-head"><div><h2>Breaking News</h2><p>Public-facing headline, story and three Source Clues; truth status and clue interpretation are also shown for the Judge.</p></div></div>
+  <div class="cards" id="newsCards"></div>
+ </section>
+ <section id="responseSection">
+  <div class="section-head"><div><h2>Response Cards</h2><p>A shared deck of 40 general media actions. Any Response Card may be used with any Breaking News card.</p></div></div>
+  <div class="cards" id="responseCards"></div>
+ </section>
+ <section id="characterSection">
+  <div class="section-head"><div><h2>Characters</h2><p>Optional character variant. The base game and balance comparison use the Response and Breaking News decks. See the phase rules for character effects.</p></div></div>
+  <div class="cards" id="characterCards"></div>
+ </section>
+
+ <nav class="guide-nav" aria-label="Design guide sections">
+  <a href="#try">Try a round</a>
+  <a href="#judgeAudience">Judge & Audience</a>
+  <a href="#balance">Balance comparison</a>
+  <a href="#normalModel">Normal-distribution model</a>
+  <a href="#themeGuide">Theme & subthemes</a>
+  <a href="#gameLoop">Core game loop</a>
+  <a href="#keyPoints">Presentation key points</a>
+  <a href="#playtest">Playtest & open decisions</a>
+ </nav>
+
+ <section class="guide-section" id="judgeAudience">
+  <span class="guide-tag">INTEGRATED GAME RULE</span>
+  <h2>Judge & Audience Scoring</h2>
+  <p class="guide-lead">Score the card and the explanation separately. The Final Score determines the claim or the competitive gap. The AP change records what the outlet actually pays or receives.</p>
+  <div class="guide-grid">
+   <div class="guide-card"><b>Audience Point (AP)</b><p>1 AP = 1,000 simulated people. All changes are whole numbers.</p></div>
+   <div class="guide-card"><b>Card Score</b><p>Keep the signed result of the formula. A score of 9 contributes all 9 points.</p></div>
+   <div class="guide-card"><b>Judge adjustment · −2 to +2</b><p>Use the four rubric marks to determine a single adjustment to the Card Score.</p></div>
+  </div>
+
+  <h3>Judge rubric · maximum 10 points</h3>
+  <div class="guide-table-wrap"><table class="guide-table">
+   <thead><tr><th>Criterion</th><th>Weight</th><th>What the Judge assesses</th></tr></thead>
+   <tbody>
+    <tr><td><b>1. Fit to the news situation</b></td><td><b>0–3</b></td><td>Does the response fit the urgency, context and nature of this specific Breaking News story?</td></tr>
+    <tr><td><b>2. Accuracy and credibility</b></td><td><b>0–3</b></td><td>Does the approach account for sources, evidence, context and uncertainty? Does it avoid spreading unsupported claims?</td></tr>
+    <tr><td><b>3. Feasibility and cost</b></td><td><b>0–2</b></td><td>Can the proposed action realistically be carried out with reasonable time, effort and resources?</td></tr>
+    <tr><td><b>4. Reasoning and media responsibility</b></td><td><b>0–2</b></td><td>Can the player explain why the action is appropriate and consider its likely effects on people and public understanding?</td></tr>
+    <tr><th>Total</th><th>10</th><th>The Judge evaluates the quality of the method and reasoning, not whether the player shares the Judge's personal opinion.</th></tr>
+   </tbody>
+  </table></div>
+
+  <h3>How to award points within each criterion</h3>
+  <ul>
+   <li><b>3-point criteria:</b> 0 = absent or harmful; 1 = weak; 2 = reasonable but incomplete; 3 = strong and well justified.</li>
+   <li><b>2-point criteria:</b> 0 = absent or unrealistic; 1 = partly addressed; 2 = clearly and convincingly addressed.</li>
+  </ul>
+  <p class="small">The Judge should score each criterion separately, then add the four numbers. This makes the result easier to explain and reduces arbitrary scoring.</p>
+
+  <h3>Step 1 · Keep the full Card Score</h3>
+  <p>Use the <a href="#matrixSection">matrix</a> or apply the formula with the modified card stats. Zero and negative scores are valid.</p>
+  <h3>Step 2 · Convert only the Judge Score</h3>
+  <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Judge Score</th><th>0–1</th><th>2–3</th><th>4–6</th><th>7–8</th><th>9–10</th></tr></thead><tbody><tr><th>Adjustment</th><td>−2</td><td>−1</td><td>0</td><td>+1</td><td>+2</td></tr></tbody></table></div>
+  <h3 id="economy">Step 3 · Settle the round</h3>
+  <div class="guide-callout"><b>Final Score = Card Score + Judge adjustment.</b> Use the same score in both phases. For example, a card worth 6 with a judge mark of 2/10 gives 6 − 1 = 5. A judge mark of 1/10 would give 6 − 2 = 4. A negative Final Score remains negative.</div>
+  <div class="guide-callout guide-warning"><b>Worked example · 17 AP in the Audience Pool</b><p>The three active outlets have card scores of 8, 10 and 6. Their judge marks are 10, 9 and 2. P2 takes 12 AP first, P1 takes the 5 AP left and P3 gets 0. None of the three owes AP in this round.</p><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Outlet</th><th>Card</th><th>Judge</th><th>Effect</th><th>Final</th><th>AP change</th></tr></thead><tbody><tr><td>P1</td><td>8</td><td>10/10</td><td>+2</td><td>10</td><td>+5</td></tr><tr><td>P2</td><td>10</td><td>9/10</td><td>+2</td><td>12</td><td>+12</td></tr><tr><td>P3</td><td>6</td><td>2/10</td><td>−1</td><td>5</td><td>0</td></tr></tbody></table></div><a href="#try">Try these values with the 17 AP preset</a></div>
+  <p><b>Opening protection.</b> Every player keeps their last AP in rounds 1 and 2. In either phase, each outlet can pay at most its opening AP minus 1 in those rounds. From round 3 onward the limit is its full opening balance. An outlet cannot spend incoming transfers in the same round.</p>
+  <h3>Setup · four seats</h3>
+  <p>Give each outlet <b>5 AP</b> and put <b>50 AP</b> in the Audience Pool. Count 70 AP altogether. Shuffle all ten headlines. Deal the 40 Response Cards equally, ten per seat. Discard each played card. Pick the first Judge randomly, then pass the first-seat marker clockwise after every headline. Until an outlet is eliminated, the marker holder judges and keeps their AP and hand unchanged that round.</p>
+  <div class="guide-two">
+   <div class="guide-card"><b>Phase 1 · Audience Pool</b><p>At least 1 AP was available at the start. Each outlet claims its Final Score. Negative scores return AP first, within the payment limit. Zero moves nothing. Pay positive claims from highest to lowest, up to each claim or the remaining AP, whichever is smaller. Break ties clockwise from the marker. Unpaid amounts expire.</p></div>
+   <div class="guide-card"><b>Phase 2 · Competition</b><p>When the Audience Pool runs out, begin competition on the <strong>next headline</strong>. Compare every pair of competing outlets once, using their Final Scores. The lower scorer owes the higher scorer 1 AP per point of difference. Ties move nothing. The pool stays closed, including for negative scores.</p></div>
+  </div>
+  <p><b>One settlement per headline.</b> With 7 AP left and scores of −3, 9 and 6, P1 returns 3. P2 takes 9 and P3 takes 1. The next headline starts in competition. If the pool lasts ten headlines, finish in Phase 1.</p>
+  <h3>Competition worksheet · example with three outlets</h3>
+  <p>The Judge sits out. Each row is an outlet paying AP and each column is an outlet receiving AP. In this example every payment fits the payer’s opening balance.</p>
+  <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Payer / Final Score</th><th>To P1 (10)</th><th>To P2 (8)</th><th>To P3 (9)</th><th>Net AP</th></tr></thead><tbody>
+  <tr><th>P1 · 10</th><td>—</td><td>0</td><td>0</td><td>+3</td></tr>
+  <tr><th>P2 · 8</th><td>2</td><td>—</td><td>1</td><td>−3</td></tr>
+  <tr><th>P3 · 9</th><td>1</td><td>0</td><td>—</td><td>0</td></tr></tbody></table></div>
+  <p><b>How P2 can be eliminated.</b> If P2 starts with 3 AP, these transfers leave it with 0. P3 gives 1 and receives 1 in the same round. Check elimination only after both transfers have settled.</p>
+  <p><b>When an outlet cannot pay every claim.</b> Set aside no more than its opening AP. Divide that budget among its claimants in proportion to what each is owed. Give each the whole-number part of its share first. Give remaining counters one at a time in descending order of the fractional remainders, breaking ties clockwise from the marker. Do this for each payer before anyone receives AP. For example, if P2 has only 1 AP against claims of 2 and 1, the shares are ⅔ and ⅓. P1 receives the counter. P2’s unpaid claims expire. All AP stays on the table.</p>
+  <h3>Elimination, Judge rotation and ending</h3>
+  <ul>
+   <li>After all transfers, eliminate every outlet with 0 AP. The opening floor makes round 3 the first possible elimination.</li>
+   <li>From the next headline onward, all surviving outlets compete. Eliminated players take turns judging, cycling clockwise among them. Start with the first eliminated seat clockwise from the new marker, including its holder. Continue moving the marker each round for payment ties.</li>
+   <li>A sole survivor wins immediately. Otherwise, after headline ten, the outlet with the most AP wins. The final Judge breaks a tie. In the exceptional case where every remaining outlet reaches zero together during Pool play, the Judge breaks the tie among those last outlets.</li>
+  </ul>
+  <p class="small"><b>Optional characters.</b> Apply card powers before calculating the Card Score and judge appeals before converting the 0–10 mark. During Audience Pool play only, Verity reduces a positive claim by 1. Echo adds 1 AP to a loss on a Speed 4–5 card, or claims 1 extra AP when tied for or holding the highest positive claim after other adjustments. Rank the resulting claims and apply normal payment limits. These direct claim changes end in competition. Other character powers and restrictions continue.</p>
+
+ </section>
+
+<section class="guide-section" id="balance">
+<span class="guide-tag">V9 · SIMULATED PLAYTESTS</span>
+<h2>How long does the Audience Pool last?</h2>
+<p>With 5 AP per player and 50 AP in the Audience Pool, it emptied in round 2 or 3 in 91.06% of equal-skill games. The 16 AP opening pool tested with the same direct scores ran out in the first round in 80.82% of games. The new setup gives more players time to earn AP before competition begins.</p>
+<h3>Opening balances · equal skill, full games</h3>
+<div class="compare"><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>AP each</th><th>Pool AP</th><th>Empty in R1</th><th>Empty in R2–3</th><th>First exit in R3–4</th><th>Any exit by R10</th></tr></thead><tbody><tr><td>4</td><td>16</td><td>80.82%</td><td>19.18%</td><td>63.50%</td><td>97.50%</td></tr><tr><td>5</td><td>40</td><td>19.62%</td><td>80.00%</td><td>20.74%</td><td>62.74%</td></tr><tr><td>4</td><td>50</td><td>5.78%</td><td>91.06%</td><td>15.76%</td><td>52.04%</td></tr><tr><td>5</td><td>50</td><td>5.78%</td><td>91.06%</td><td>12.80%</td><td>46.32%</td></tr><tr><td>6</td><td>50</td><td>5.78%</td><td>91.06%</td><td>10.28%</td><td>40.06%</td></tr><tr><td>5</td><td>60</td><td>0.00%</td><td>89.12%</td><td>6.52%</td><td>31.44%</td></tr><tr><td>10</td><td>60</td><td>0.00%</td><td>89.12%</td><td>1.62%</td><td>13.16%</td></tr></tbody></table></div></div>
+<h3>Selected setup · 5 AP per player and 50 AP in the pool</h3><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Event</th><th>Equal skill</th><th>Mixed skill</th></tr></thead><tbody><tr><td>Pool exhausted in R1</td><td>5.78%</td><td>6.48%</td></tr><tr><td>Pool exhausted in R2</td><td>56.46%</td><td>57.08%</td></tr><tr><td>Pool exhausted in R3</td><td>34.60%</td><td>33.52%</td></tr><tr><td>Pool exhausted in R4 or later</td><td>3.16%</td><td>2.92%</td></tr><tr><td>First elimination in R3–4</td><td>12.80%</td><td>18.46%</td></tr><tr><td>First elimination in R5–10</td><td>33.52%</td><td>57.66%</td></tr><tr><td>No elimination</td><td>53.68%</td><td>23.88%</td></tr></tbody></table></div>
+<div class="guide-callout guide-warning"><b>Check seating order in live games.</b> In the equal-skill model, the first judge and the next three seats clockwise took 15.05%, 19.02%, 32.42% and 33.50% of the wins, respectively, splitting tied leads equally. Seats that judge early may miss a pool payout. Choose the first judge randomly. In a series, try rotating the opening judge between matches and track the results.</div>
+<details><summary>How the comparison was run</summary>
+<p>Each setup used the same 5,000 shuffled games in each of two skill models. All settings use the version 9 scoring engine, ten distinct stories, four hands of ten cards, rotating judges and no character powers. The simulation uses Park–Miller with multiplier 16,807, modulus 2,147,483,647 and initial state 73,129. Corresponding settings share each deal, headline order, first judge, skill assignment, estimated weights and judge marks.</p>
+<p>Players choose their highest estimated unused card. Estimates add independent normal noise to each weight with a floor at zero, plus card choice noise with standard deviation 2. Independent normal judge marks are rounded and limited to 0–10. All equal-skill players use weight noise SD 0.85 and judge mean 6. Two mixed-skill players use SD 0.50 and mean 7.5, the other two use SD 1.20 and mean 4.5. Judge SD is 1.8 throughout. Each settlement checks that balances stay nonnegative and total AP stays constant.</p>
+<p>These figures describe the simulation. Human decisions, practice bots, short matches and character powers can produce different outcomes.</p></details>
+</section>
+ <section class="guide-section" id="normalModel">
+  <h2>Normal-distribution model for Judge scoring</h2>
+  <p class="guide-lead">The intended pattern is approximately bell-shaped across many rounds: scores should tend to cluster around the middle, with fewer extreme low and high scores. This is a design hypothesis to test, not a quota imposed on the Judge.</p>
+  <div class="guide-two">
+   <div class="guide-card"><b>Neutral range · 4–6</b><p>All three marks leave the raw Card Score unchanged.</p></div>
+   <div class="guide-card"><b>Expected pattern</b><p>Across a sufficiently large set of scores, middle results are expected to occur more often than extreme results.</p></div>
+  </div>
+  <h3>Rules for the Judge</h3>
+  <ul>
+   <li>Score each player's performance independently using the four-part rubric.</li>
+   <li>Do not force a quota such as “one player must get 2, one must get 5 and one must get 9”.</li>
+   <li>Do not rank players first and then invent scores to fit a curve.</li>
+   <li>Use the rubric honestly even if a round produces several high or low scores.</li>
+  </ul>
+  <h3>How to test the distribution</h3>
+  <ol>
+   <li>Record every Judge score from playtests, together with the round and Breaking News card.</li>
+   <li>Plot a histogram of all collected scores.</li>
+   <li>Calculate the observed mean and standard deviation.</li>
+   <li>Compare the histogram with a normal curve and report whether the data actually resemble it.</li>
+  </ol>
+  <div class="guide-callout guide-warning"><b>Statistical interpretation.</b> The adjustment table is symmetric. Compare observed marks with a normal curve after playtesting. The table itself does not determine their distribution.</div>
+ </section>
+
+ <section class="guide-section" id="themeGuide">
+  <h2>Main theme & subthemes</h2>
+  <p class="guide-lead">Main theme: <b>The Power of Media: Shaping Narratives and Perceptions</b>.</p>
+  <div class="guide-grid">
+   <div class="guide-card"><b>Subtheme 1 · Public opinion & policy</b><p>The role of media in shaping public opinion and influencing policy decisions.</p></div>
+   <div class="guide-card"><b>Subtheme 2 · Fake news & media literacy</b><p>Fighting misinformation and improving people's ability to evaluate media content.</p></div>
+   <div class="guide-card"><b>Subtheme 3 · Youth & social justice</b><p>How young people can use media to support social justice and positive social change.</p></div>
+  </div>
+  <h3>How the game elements express the theme</h3>
+  <div class="guide-table-wrap"><table class="guide-table">
+   <thead><tr><th>Game element</th><th>Connection to the theme</th></tr></thead>
+   <tbody>
+    <tr><td>Breaking News cards</td><td>Present dilemmas connected to the three subthemes and give players a concrete media situation.</td></tr>
+    <tr><td>Response Cards</td><td>Represent journalistic and editorial actions. The shared deck lets every player adapt a general action to any story.</td></tr>
+    <tr><td>Characters</td><td>Represent different media roles and introduce different abilities, limitations and perspectives.</td></tr>
+    <tr><td>Audience system</td><td>Models how media reach and influence can change as a consequence of editorial decisions.</td></tr>
+    <tr><td>Human Judge</td><td>Represents contextual, ethical and qualitative evaluation that cannot be reduced to card statistics alone.</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section class="guide-section" id="gameLoop">
+  <h2>Core game loop</h2>
+  <ol>
+   <li>A rotating Judge is selected. The Judge does not compete in that round.</li>
+   <li>A Breaking News card is revealed.</li>
+   <li>All active players simultaneously select one Response Card from their hands.</li>
+   <li>All players reveal their Response Cards.</li>
+   <li>Starting from one player and going around the table in order, each player briefly explains how their action applies to the story.</li>
+   <li>The Judge reveals the hidden multipliers and every player calculates their Card Score.</li>
+   <li>The Judge scores each response from 0 to 10 using the four-part rubric.</li>
+   <li>Add the Judge adjustment to the full Card Score. Use the Audience Pool if it opened with AP. Otherwise compare Final Scores in pairs. Record actual AP changes once.</li>
+   <li>The round ends. Players at 0 AP are eliminated, and the Judge role rotates (after the first elimination, eliminated players judge).</li>
+  </ol>
+  <div class="guide-callout"><b>Shared-deck principle:</b> Every Response Card must remain broadly applicable to all Breaking News cards. The player adapts the action to the active story; no card should assume that a specific person, location, crowd, leak or object exists in every story.</div>
+ </section>
+
+ <section class="guide-section" id="keyPoints">
+  <h2>Key Points · presentation-ready insights</h2>
+  <div class="guide-two">
+   <div class="guide-card"><b>Competing media priorities</b><p>Speed, Accuracy and Cost represent competing priorities. A fast response may sacrifice verification; a highly accurate response may require more time or resources.</p></div>
+   <div class="guide-card"><b>Context changes value</b><p>The same Response Card can be more or less appropriate depending on the active story. There is no universally best response.</p></div>
+   <div class="guide-card"><b>Audience is a model</b><p>Audience Points represent simulated reach, not a literal measurement of real people. The 1,000-person scale makes changes intuitive.</p></div>
+   <div class="guide-card"><b>Human judgement adds nuance</b><p>The Judge evaluates relevance, credibility, feasibility and responsibility. Media decisions cannot be assessed by numbers alone.</p></div>
+   <div class="guide-card"><b>Text, subtext & metatext</b><p>Text is the visible card play; subtext is the media-literacy idea embedded in the mechanics; metatext is the player's reflection on real-world media after playing.</p></div>
+   <div class="guide-card"><b>Learning by simulation</b><p>Players experience uncertainty, competition for attention and the consequences of editorial choices instead of only memorising definitions.</p></div>
+  </div>
+ </section>
+
+ <section class="guide-section" id="playtest">
+  <h2>Playtest data & open development points</h2>
+  <h3>Data to record</h3>
+  <ul>
+   <li>Every Judge score (0–10), linked to the round, news card and player.</li>
+   <li>Rubric subscores: fit (0–3), accuracy (0–3), feasibility (0–2), reasoning and responsibility (0–2).</li>
+   <li>Final Score, claim, actual transfers and opening and closing balances for each player and the Audience Pool.</li>
+   <li>Response Card selected, its Speed / Accuracy / Cost values, the news multipliers and the Card Score.</li>
+   <li>Judge identity, so differences between Judges can be checked.</li>
+  </ul>
+  <h3>Decisions still requiring testing</h3>
+  <ul>
+   <li>How well the 5 AP and 50 AP setup works in play. Track the first competitive headline, unpaid claims, first elimination and win rate by starting seat.</li>
+   <li>Whether Judges apply the rubric consistently and whether scores are approximately normal.</li>
+   <li>Balance of the six Character abilities against the Card Score system.</li>
+   <li>Games with 5 or more players (smaller hands).</li>
+  </ul>
+ </section>
+
+ <div class="footer">
+  <b>Design note:</b> The Source Clues are written to assess different things—document provenance, independent corroboration, context, timing, incentives and manipulation signals. A clue is not automatically proof of truth or falsity. The Judge notes are design guidance and are not intended to appear as public card text. Response Cards are a shared deck: players adapt the general action to the active story. Back designs are deliberately not specified here because they contain no information. Judge scoring and presentation guide are integrated in this version.
+ </div>
+</main>
+<script>
+const news = [
+ {name:"The Midnight Law",sub:"Public opinion and policy",headline:"Midnight Leak: Phones to Be Allowed in Schools",story:"A draft law appeared online overnight. It says students may use phones in class. Parents and teachers are already arguing.",clues:[
+  "The document has a ministry header and a dated file number, but no public-gazette reference.",
+  "The file number matches a draft listed in the ministry’s public document register.",
+  "A clause in the full draft limits the proposed rule to high schools."
+ ],truth:"HALF-TRUE",truthNote:"The draft is genuine, but the proposed permission applies only to high schools—not every school.",judge:[
+  "Provenance clue: the header alone is weak; the matching register entry is stronger evidence that the draft is genuine.",
+  "Corroboration clue: a matching public register entry supports authenticity.",
+  "Scope clue: this changes the breadth of the headline; it explains why the claim is only partly true."
+ ],mult:{speed:2,accuracy:1,cost:3}},
+ {name:"The Water Price March",sub:"Public opinion and policy",headline:"Thousands March Against Water Price Hike",story:"Crowds filled the main square this morning. They demand that the city cancel the new water prices. Traffic is blocked across downtown.",clues:[
+  "Two local newsrooms publish photographs taken from different positions in the square.",
+  "A short video shows the march moving past a recognisable city landmark.",
+  "Organisers and city officials give sharply different estimates of the crowd size."
+ ],truth:"REAL",truthNote:"The march happened. The disagreement concerns the size of the crowd, not whether the event took place.",judge:[
+  "Independent corroboration: separate viewpoints from separate newsrooms support the event’s occurrence.",
+  "Location clue: the landmark helps establish that the footage is from the claimed place.",
+  "Disputed-quantity clue: the number is uncertain; do not let uncertainty about scale erase the confirmed event."
+ ],mult:{speed:3,accuracy:1,cost:0.5}},
+ {name:"The Cut-Off Clip",sub:"Public opinion and policy",headline:"Video Shows Candidate Laughing at Voters",story:"A short clip is spreading fast. In it, the candidate seems to laugh at voters’ worries. The campaign has not commented yet.",clues:[
+  "The clip begins mid-sentence and ends before the candidate finishes speaking.",
+  "The voice, clothing and venue match footage from the candidate’s public speech that day.",
+  "The full recording shows the laughter followed a joke about the microphone—not the voters’ concerns."
+ ],truth:"HALF-TRUE",truthNote:"The clip is authentic, but removing its surrounding context changes what the laughter appears to mean.",judge:[
+  "Context warning: an abrupt start and end make the clip incomplete, not automatically fake.",
+  "Authenticity clue: matching the event supports that the recording itself is genuine.",
+  "Context resolution: the longer recording changes the apparent target of the laughter."
+ ],mult:{speed:2,accuracy:1,cost:0.5}},
+ {name:"The Scientist Who Never Existed",sub:"Fake news and media literacy",headline:"Nobel Scientist Dr. Karim Valen Honored Worldwide",story:"A post says Dr. Valen won a Nobel Prize for his water-cleaning invention. People everywhere are sharing it and thanking him.",clues:[
+  "The post names a Nobel category and year, but the official laureate archive contains no matching person.",
+  "The university named in the post has no staff page, research profile or press release for Dr. Valen.",
+  "The earliest traceable version of the story is a promotional post linking to an unrelated product page."
+ ],truth:"FAKE",truthNote:"No such scientist or award exists in the cited records. The story is fabricated and used to promote a product.",judge:[
+  "Primary-source check: absence from the official award archive directly contradicts the central award claim.",
+  "Institutional check: the claimed affiliation cannot be corroborated by the named institution.",
+  "Origin and incentive: the trail leads to product promotion, suggesting a commercial motive."
+ ],mult:{speed:0.5,accuracy:2,cost:3}},
+ {name:"The Flooded Stadium Photo",sub:"Fake news and media literacy",headline:"Stadium Floods After Overnight Storm",story:"A photo shows water filling the city stadium seats. It reached social media a few minutes ago. Fans are asking if tonight’s match is cancelled.",clues:[
+  "A reverse-image search finds the same photograph on a travel forum dated five years earlier.",
+  "The original upload identifies a stadium in another country.",
+  "The weather, architecture and advertising boards in the old upload match the photograph—not the current city."
+ ],truth:"FAKE",truthNote:"The image is real, but it depicts another country five years ago and is falsely presented as a current local event.",judge:[
+  "Image-history clue: an earlier appearance undermines the claim that the image is new.",
+  "Geolocation clue: the original location conflicts with the claimed local stadium.",
+  "Cross-check clue: several visual details support the old location and date."
+ ],mult:{speed:0.5,accuracy:2,cost:1}},
+ {name:"The Miracle Tea",sub:"Fake news and media literacy",headline:"Miracle Tea Cures Colds in One Day",story:"A post says one cup of this tea ends any cold overnight. Many people are rushing to buy it. Pharmacies have not commented.",clues:[
+  "The post is published by a shop selling the tea and includes a discount code.",
+  "The testimonials are anonymous and provide no dates, medical records or independent confirmation.",
+  "The post links to no controlled study, medical guideline or identifiable clinical researcher."
+ ],truth:"FAKE",truthNote:"There is no reliable evidence for the cure claim. The post is an advertisement, not medical proof.",judge:[
+  "Conflict of interest: the seller benefits directly from the claim; this does not prove falsity alone, but lowers source independence.",
+  "Testimonial limitation: personal reviews are not controlled evidence and cannot establish a cure.",
+  "Evidence gap: a strong medical claim needs reliable research; none is supplied."
+ ],mult:{speed:1,accuracy:3,cost:3}},
+ {name:"The Apology Broadcast",sub:"Fake news and media literacy",headline:"Major Network Admits Yesterday’s Report Was Wrong",story:"The network says a story it aired yesterday contained mistakes. It promises a full correction tonight. Viewers are divided.",clues:[
+  "The correction appears on the network’s verified website and names the original report.",
+  "The correction page includes a publication time and identifies the specific details being amended.",
+  "An archived copy of the original report confirms that the corrected details appeared in the broadcast."
+ ],truth:"REAL",truthNote:"The network officially published a correction, and the archived report confirms the correction concerns a real earlier broadcast.",judge:[
+  "Source authenticity: the network’s verified page is a primary source for its own correction.",
+  "Specificity and timestamp: named amendments and a publication time make the statement auditable.",
+  "Independent comparison: the original report allows the correction to be checked rather than merely repeated."
+ ],mult:{speed:3,accuracy:2,cost:1}},
+ {name:"The Free School Bus Petition",sub:"Youth and social justice",headline:"Student’s Petition for Free School Buses Goes Viral",story:"A high school student started an online petition for free school bus service. It is growing fast. No official has answered yet.",clues:[
+  "The student’s school newspaper interviewed her about the petition before the story spread widely.",
+  "The petition page shows a public signature count and a dated change history.",
+  "A sample of recent signatures contains duplicates and accounts with no verifiable connection to the area."
+ ],truth:"REAL",truthNote:"The student and petition are real. The exact level of public support may be overstated by duplicate or unverifiable signatures.",judge:[
+  "Identity and timeline: an earlier school-paper interview supports that the student and campaign predate the viral wave.",
+  "Traceability: the public petition record supports that a petition exists and allows its growth to be checked.",
+  "Measurement caution: the petition is real, but the raw signature total may not equal unique local supporters."
+ ],mult:{speed:2,accuracy:2,cost:1}},
+ {name:"The Two-School Budget",sub:"Youth and social justice",headline:"Documents Show Two Schools Get Very Different Budgets",story:"A document shows one school receives far more money than another nearby. Parents are angry and asking for answers.",clues:[
+  "The document carries an official stamp and its reference number matches a public finance record.",
+  "The date on the final page is from the previous budget year, not the current one.",
+  "The current-year public budget report shows that the gap has changed since the figures in the document."
+ ],truth:"HALF-TRUE",truthNote:"The document is authentic, but its figures are from the previous year and do not describe the current budget.",judge:[
+  "Authenticity clue: the stamp and reference number support that the document is genuine.",
+  "Date clue: a genuine document can still be outdated; the year is essential context.",
+  "Current comparison: the latest report shows why the headline cannot be treated as a current fact."
+ ],mult:{speed:2,accuracy:3,cost:3}},
+ {name:"The Hashtag Wave",sub:"Youth and social justice",headline:"Youth Hashtag Sweeps the City: Save Our River",story:"A hashtag about cleaning the river is trending. Young people are posting photos and sharing it everywhere.",clues:[
+  "A student environmental group has published a dated plan for a real river-cleanup event.",
+  "A large share of the fastest-posting accounts were created recently and repeat near-identical messages.",
+  "Independent local photographs show volunteers carrying out the cleanup at the stated location."
+ ],truth:"HALF-TRUE",truthNote:"The cleanup is real, but the apparent scale of online support is inflated by coordinated or automated accounts.",judge:[
+  "Organiser evidence: the group’s dated plan supports that a real campaign exists.",
+  "Coordination signal: repeated posts and recently created accounts cast doubt on the apparent scale of organic support.",
+  "Offline corroboration: independent photographs confirm the cleanup itself, not the hashtag’s popularity."
+ ],mult:{speed:2,accuracy:1,cost:2}}
+];
+
+const responses = [
+ ['Publish Immediately', 'Release the information currently available without waiting for further checks. Clearly distinguish confirmed facts from claims that are still uncertain.', 4, 1, 1],
+ ['Publish with a Caution', 'Share the information promptly, but state what has not yet been confirmed and avoid presenting assumptions as facts.', 4, 3, 3],
+ ['Request an Authoritative Response', 'Contact the person or institution with direct responsibility or knowledge and ask for a clear response.', 2, 5, 3],
+ ['Examine the Complete Material', 'Review the full document, recording, statement or other original material before deciding what it supports.', 1, 5, 2],
+ ['Report from the Scene', 'Gather first-hand observations from people and places directly connected to the developing story.', 5, 3, 4],
+ ['Attribute the Information', 'Share the information while clearly identifying who provided it and what that source can actually know.', 2, 3, 1],
+ ['Compare Independent Accounts', 'Collect accounts from different sides and check whether they independently support the same details.', 3, 5, 4],
+ ['Check the Supporting Data', 'Compare the central claim with relevant records, figures or other measurable evidence.', 2, 5, 3],
+ ['Share the Material with Context', 'Show the original photo, clip, document or statement, while explaining where it came from and what it does—and does not—show.', 5, 1, 2],
+ ['Flag Missing Context', 'Publish the material with a clear note about the missing background, unclear details or unanswered questions.', 4, 3, 3],
+ ['Trace the Original Source', 'Follow the information back as far as possible to identify where it first appeared and who introduced it.', 2, 5, 3],
+ ['Check the Source’s Identity', 'Verify the identity, role and relevant credentials of the person or organisation behind the information.', 4, 4, 4],
+ ['Check the Original Material’s History', 'Investigate when and where the underlying material or claim first appeared, and whether it has been reused or changed.', 3, 4, 3],
+ ['Label the Material as Unverified', 'Make the information available for discussion while clearly stating that its authenticity or accuracy has not been established.', 3, 2, 1],
+ ['Consult a Qualified Specialist', 'Ask a suitably qualified, independent specialist to explain the relevant technical or professional questions.', 3, 3, 2],
+ ['Seek Independent Confirmation', 'Look for confirmation from a reliable source that is not simply repeating the original claim.', 3, 5, 4],
+ ['Issue a Prompt Update', 'Publish a concise update when a meaningful new development has been confirmed.', 4, 1, 1],
+ ['Quote a Source Precisely', 'Present a relevant statement accurately, identify who said it and make clear that attribution is not the same as verification.', 1, 4, 1],
+ ['Compare Earlier and Later Versions', 'Place the available versions side by side and identify exactly what changed, was added or was removed.', 3, 4, 3],
+ ['Investigate How the Information Was Produced', 'Examine how the report or claim was created, which steps were taken and where possible errors or bias may have entered.', 1, 5, 2],
+ ['Present the Main Claim Clearly', 'Explain the central claim in plain language, identify who is making it and avoid adding unsupported details.', 5, 2, 3],
+ ['Highlight a First-Hand Account', 'Give space to someone directly affected or involved, while distinguishing personal experience from independently verified facts.', 1, 4, 1],
+ ['Check the Scale of the Claim', 'Test whether the numbers, sample, time period or scope behind the central claim are large enough to support the conclusion.', 2, 4, 2],
+ ['Interview the People Involved', 'Ask questions of people on different sides of the issue, including those affected and those able to respond.', 4, 5, 5],
+ ['Publish the Available Figures', 'Present the numbers contained in the available evidence, while identifying their date, scope and limitations.', 3, 2, 1],
+ ['Identify the Information’s Source', 'Publish the claim together with a clear description of where the information came from and how it was obtained.', 3, 3, 2],
+ ['Check the Date and Timeline', 'Establish when the information was created and how its timing affects the meaning of the story.', 3, 3, 2],
+ ['Compare with Current Records', 'Check the information against the most recent relevant records instead of assuming older material is still current.', 4, 5, 5],
+ ['Describe the Available Reaction Carefully', 'Report the reactions that can actually be observed without assuming they represent everyone affected or the wider public.', 5, 1, 2],
+ ['Examine the Most Visible Evidence', 'Review the evidence receiving the most attention and check whether it is representative of the full information available.', 2, 3, 1],
+ ['Check Whether the Evidence Is Representative', 'Assess whether the examples, sources or data being shown fairly represent the wider situation.', 3, 4, 3],
+ ['Seek First-Hand Evidence', 'Look for direct observations, original records or testimony from someone with direct knowledge of the event.', 2, 4, 2],
+ ['Separate Facts from Interpretation', 'Present verifiable details separately from opinions, predictions and conclusions drawn from those details.', 4, 2, 2],
+ ['Present Supporting and Conflicting Evidence', 'Show the strongest available evidence on more than one side and explain what each piece can establish.', 4, 2, 2],
+ ['Build a Verifiable Timeline', 'Arrange the key events and source publications in chronological order to reveal gaps or inconsistencies.', 4, 4, 4],
+ ['Explain Who Is Affected', 'Identify the groups or individuals affected and describe the practical consequences supported by the available evidence.', 5, 4, 5],
+ ['Investigate the Incentives', 'Consider whether financial, political, reputational or personal interests may influence how the information is presented.', 5, 2, 3],
+ ['Check Whether Sources Are Independent', 'Determine whether apparently separate reports rely on genuinely different evidence or repeat the same original source.', 2, 3, 1],
+ ['Request Evidence for the Central Claim', 'Ask the source to provide the document, data, recording or other evidence needed to support its main assertion.', 5, 3, 4],
+ ['Publish a Balanced Summary', 'Summarise what is established, what is disputed and what remains unknown without overstating the conclusion.', 5, 4, 5]
+];
+
+
+
+const characters = [
+ {name:"Spark",full:"Sahar Nouri, 16",bio:"Student editor who runs her school paper from the library.",motto:"“If the adults won’t tell it, we will.”",power:"Student Voice",powerText:"On Youth and Justice stories (8 to 10), your card gets +1 Accuracy.",weak:"Pocket Money",weakText:"You cannot play Cost 5 cards."},
+ {name:"Lens",full:"Parsa Kamali, 29",bio:"Freelance photojournalist who is always on his motorbike.",motto:"“No picture, no story.”",power:"Right Place, Right Time",powerText:"Once per game, add +2 Speed to your card.",weak:"Chasing the Shot",weakText:"Your cards have −1 Accuracy."},
+ {name:"Red Pen",full:"Marzieh Tavakoli, 58",bio:"Veteran editor of the city paper who has seen every scandal.",motto:"“Every word must earn its place.”",power:"Final Word",powerText:"Once per game, after the Judge scores, argue for 30 seconds. The Judge may raise or lower your score by up to 2.",weak:"Slow Press",weakText:"Your cards have −1 Speed."},
+ {name:"Verity",full:"Leila Sadeghi, 34",bio:"Fact-checker who reads the fine print of everything.",motto:"“Slow is the new fast.”",power:"Inside Source",powerText:"Once per game, ask the Judge to reveal one hidden multiplier before cards flip.",weak:"Nobody Shares Fact-Checks",weakText:"Reduce each positive Audience Pool claim by 1, down to a minimum of 0."},
+ {name:"Echo",full:"Arman Zand, 21",bio:"Influencer with two million followers who posts before he thinks.",motto:"“If it isn’t trending, did it happen?”",power:"Go Viral",powerText:"If you share or hold the highest positive Audience Pool claim, add 1 AP to your claim.",weak:"Cancel Culture",weakText:"If a Speed 4–5 card gives you a loss during Audience Pool play, return 1 extra AP."},
+ {name:"Cipher",full:"Omid Farzin, 31",bio:"Data journalist who trusts spreadsheets more than people.",motto:"“Numbers don’t lie, but they whisper.”",power:"Open Data",powerText:"Once per game, reduce the Cost of your card by 2 (minimum 1).",weak:"Dry Delivery",weakText:"Your explanation to the Judge must be one sentence of 8 words or fewer."}
+];
+
+const $ = s => document.querySelector(s);
+function statBlock(obj, cls=""){
+ return `<div class="stats ${cls}">
+  <div class="stat"><span>SPEED</span><b>${obj.speed}${cls==="multiplier"?"×":""}</b></div>
+  <div class="stat"><span>ACCURACY</span><b>${obj.accuracy}${cls==="multiplier"?"×":""}</b></div>
+  <div class="stat"><span>COST</span><b>${obj.cost}${cls==="multiplier"?"×":""}</b></div>
+ </div>`;
+}
+$("#newsCards").innerHTML = news.map((n,i)=>`
+ <article class="card news">
+  <div class="card-top"><div class="kicker">BREAKING NEWS · BN-${String(i+1).padStart(2,"0")}</div><h3>${n.headline}</h3></div>
+  <div class="card-body">
+   <div class="meta"><span class="tag">${n.name}</span><span class="tag">${n.sub}</span></div>
+   <div class="label">STORY</div><div class="story">${n.story}</div>
+   <div class="label">SOURCE CLUES · PUBLIC</div>
+   <ol class="clues">${n.clues.map(c=>`<li>${c}</li>`).join("")}</ol>
+   <div class="truth"><div><div class="label">TRUTH · JUDGE</div><div class="truth-state">${n.truth}</div></div><div class="truth-note">${n.truthNote}</div></div>
+   <div class="label">HIDDEN MULTIPLIERS · JUDGE ONLY</div>${statBlock(n.mult,"multiplier")}
+   <div class="judge-note"><b>Judge’s clue reading (reference only)</b><br>${n.judge.map((x,j)=>`${j+1}. ${x}`).join("<br>")}</div>
+  </div>
+ </article>`).join("");
+
+$("#responseCards").innerHTML = responses.map((r,i)=>`
+ <article class="card response">
+  <div class="card-top"><div class="kicker">RESPONSE CARD · RC-${String(i+1).padStart(2,"0")}</div><h3>${r[0]}</h3></div>
+  <div class="card-body">
+   <div class="desc">${r[1]}</div>
+   ${statBlock({speed:r[2],accuracy:r[3],cost:r[4]})}
+  </div>
+ </article>`).join("");
+
+$("#characterCards").innerHTML = characters.map((c,i)=>`
+ <article class="card character">
+  <div class="card-top"><div class="kicker">CHARACTER · CH-${String(i+1).padStart(2,"0")}</div><h3>${c.name}</h3></div>
+  <div class="card-body">
+   <div class="bio"><b>${c.full}</b><br>${c.bio}</div>
+   <div class="motto">${c.motto}</div>
+   <div class="ability"><b>POWER · ${c.power}</b>${c.powerText}</div>
+   <div class="ability weak"><b>WEAKNESS · ${c.weak}</b>${c.weakText}</div>
+  </div>
+ </article>`).join("");
+
+
+const sc = (r,m) => Math.floor(r[2]*m.speed + r[3]*m.accuracy - r[4]*m.cost + 0.5);
+const grid = responses.map(r => news.map(n => sc(r,n.mult)));
+const colMax = news.map((n,j) => Math.max(...grid.map(g => g[j])));
+let negs = 0, lo = 99, hi = -99;
+$("#matrix").innerHTML = `<thead><tr><th>Response Card</th><th>S · A · C</th>${news.map((n,j)=>`<th>BN-${String(j+1).padStart(2,"0")}<br><span class="small">${n.mult.speed}× · ${n.mult.accuracy}× · ${n.mult.cost}×</span></th>`).join("")}</tr></thead><tbody>` +
+ responses.map((r,i)=>`<tr><td>RC-${String(i+1).padStart(2,"0")} · ${r[0]}</td><td class="priority">${r[2]} · ${r[3]} · ${r[4]}</td>${grid[i].map((v,j)=>{ if(v<0) negs++; lo=Math.min(lo,v); hi=Math.max(hi,v); return `<td class="${v<0?"neg":""} ${v===colMax[j]?"winner":""}">${v}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+$("#matrixStat").textContent = `Result: ${negs} of ${grid.length*news.length} cells are negative; scores range from ${lo} to ${hi}.`;
+document.querySelectorAll("[data-view]").forEach(btn=>btn.addEventListener("click",()=>{
+document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+ const v=btn.dataset.view;
+ $("#newsSection").classList.toggle("hidden",v!=="all"&&v!=="news");
+ $("#responseSection").classList.toggle("hidden",v!=="all"&&v!=="responses");
+ $("#characterSection").classList.toggle("hidden",v!=="all"&&v!=="characters");
+}));
+</script>
+<script>(()=>{var k=(t,i,s)=>Math.min(s,Math.max(i,t)),w=t=>t.reduce((i,s)=>i+s,0),v=t=>Array.from({length:t},(i,s)=>s);var x=t=>t>0?"+"+t:String(t),R=v(4);var T=t=>t<2?-2:t<4?-1:t<7?0:t<9?1:2;function P(t,i="That move is no longer available."){if(!t)throw new Error(i)}function C(t,i){let s=p=>(p-i+4)%4;return[...t].sort((p,d)=>d.claim-p.claim||s(p.seat)-s(d.seat))}function A(t,i,s,p,d,b){let y=a=>(a-p+4)%4,m=a=>Math.max(0,i[a]-(d<3?1:0)),g=[],n=s;function l(a,e,c){c<=0||(g.push([a,e,c]),a<0?n-=c:t.find(o=>o.seat===a).delta-=c,e<0?n+=c:t.find(o=>o.seat===e).delta+=c)}if(s>0){for(let e of t)e.claim=e.total,b[e.seat]===3&&e.claim>0&&e.claim--,b[e.seat]===4&&e.claim<0&&e.stats[0]>=4&&e.claim--;let a=Math.max(...t.map(e=>e.claim));for(let e of t)b[e.seat]===4&&a>0&&e.claim===a&&e.claim++,e.claim<0&&l(e.seat,-1,Math.min(-e.claim,m(e.seat)));for(let e of C(t,p))e.claim>0&&l(-1,e.seat,Math.min(n,e.claim)),e.unpaid=Math.abs(e.claim-e.delta)}else for(let a of t){let e=t.filter(r=>r.total>a.total).map(r=>({seat:r.seat,weight:r.total-a.total,paid:0,rem:0})),c=w(e.map(r=>r.weight)),o=Math.min(c,m(a.seat));a.claim=t.reduce((r,f)=>r+a.total-f.total,0),a.unpaid=c-o;for(let r of e)r.paid=Math.floor(o*r.weight/c),r.rem=o*r.weight%c;let h=o-w(e.map(r=>r.paid));e.sort((r,f)=>f.rem-r.rem||y(r.seat)-y(f.seat));for(let r of e)l(a.seat,r.seat,r.paid+(h-- >0?1:0))}let u=i.map((a,e)=>a+(t.find(c=>c.seat===e)?.delta??0));return P(Number.isSafeInteger(n)&&n>=0&&u.every(a=>Number.isSafeInteger(a)&&a>=0)&&w(u)+n===w(i)+s,"Audience ledger is out of balance."),{pool:n,after:u,moves:g}}function S(t){let i=t.shadowRoot??t.attachShadow({mode:"open"}),s=(n,l,u,a)=>'<input type="number" step="1" min="'+u+'" max="'+a+'" aria-label="'+n+'" value="'+l+'">',p=(n,l)=>'<div class="line"><strong>P'+(n+1)+"</strong>"+s("P"+(n+1)+" card",l,-30,40)+s("P"+(n+1)+" judge",5,0,10)+"<span></span><b></b><em></em></div>";i.innerHTML=`<style>
+ :host{display:block;color-scheme:dark;margin:16px 0}
+ *{box-sizing:border-box}
+ section{font:400 15px/1.48 DM,Arial,sans-serif;background:#102537;color:#f8eed8;border:1px solid #354c5c;border-radius:12px;padding:clamp(10px,2.4vw,25px)}
+ .top,.examples{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .top strong{font-size:1.15em;color:#ffbe50}
+ input,button{color:#fff3dc;background:#091724;border:1px solid #4d667a;padding:8px 4px;font:inherit;border-radius:6px;min-width:0}
+ button{padding:7px 12px;cursor:pointer;font-size:.88em}
+ button:hover,input:hover{border-color:#ffbe50}
+ :focus-visible{outline:2px solid #ffbe50;outline-offset:1px}
+ input{width:100%;text-align:center;font-size:16px}
+ label input{width:74px;margin-left:10px}
+ .line{display:grid;grid-template-columns:0.65fr 1.3fr 1.3fr .95fr .95fr 1fr;gap:clamp(3px,1vw,12px);align-items:center;text-align:center;padding:8px 0;border-bottom:1px solid #304658;font-variant-numeric:tabular-nums}
+ .line strong,.labels :first-child{text-align:left}
+ .labels,p{font-size:.9em;color:#bed3e1}
+ .labels{margin-top:10px}
+ .line span{color:#97d2ff}
+ em{color:#ffbe50;font-size:1.2em;font-style:normal;font-weight:700}
+ output{display:block;margin:14px 0 6px;font-weight:700;overflow-wrap:anywhere}
+ p{margin:8px 0 14px}
+ .examples{justify-content:flex-start}
+ @media(max-width:500px){section{font-size:13px}.line{gap:4px}input{-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none}.labels{font-size:.86em}}
+ @media print{section,section *{color:#112334!important;background:white!important}.examples{display:none}}
+ </style><section>
+ <div class="top"><strong>Try a round</strong><label>Audience Pool${s("Opening Audience Pool",10,0,70)}</label></div>
+ <div class="line labels"><div>Seat</div><div>Card</div><div>Judge</div><div>Effect</div><div>Final</div><div>\u0394 AP</div></div>
+ ${[9,6,7].map((n,l)=>p(l,n)).join("")}
+ <output aria-live="polite"></output>
+ <p>Change the card score or judge mark (0\u201310). Each player here can pay up to 5 AP. P1 has priority in a tie. Set the pool to 0 to try competition.</p>
+ <div class="examples"><button type="button">10 AP left</button><button type="button">17 AP left</button><button type="button">Return AP</button><button type="button">Competition</button></div>
+ </section>`;let d=Array.from(i.querySelectorAll("input")),b=Array.from(i.querySelectorAll(".line")).slice(1),y=i.querySelector("output");function m(){if(d.some(o=>o.value===""||!o.validity.valid)){y.textContent="Enter whole numbers in the allowed range.",b.forEach(o=>Array.from(o.children).slice(3).forEach(h=>h.textContent="\u2013"));return}let n=d[0].valueAsNumber,l=v(3).map(o=>{let h=T(d[2*o+2].valueAsNumber);return{seat:o,stats:[],adj:h,total:d[2*o+1].valueAsNumber+h,delta:0,claim:0,unpaid:0}}),{pool:u,moves:a}=A(l,[5,5,5,5],n,3,3,[]);for(let o of l){let h=b[o.seat].children;[o.adj,o.total,o.delta].forEach((r,f)=>h[f+3].textContent=f===1?String(r):x(r))}let e=o=>o<0?"Pool":"P"+(o+1),c=a.map(([o,h,r])=>e(o)+" \u2192 "+e(h)+" \xB7 "+r+" AP");y.textContent=(c.join("  /  ")||"No AP moved")+(n>0?"  /  "+u+" AP left"+(u?"":". Competition starts next round."):"  /  Competition")}let g=[[10,9,5,6,5,7,5],[17,8,10,10,9,6,2],[7,-3,5,9,5,6,5],[0,9,5,6,5,7,5]];i.querySelectorAll("button").forEach((n,l)=>n.onclick=()=>{d.forEach((u,a)=>u.value=String(g[l][a])),m()}),d.forEach(n=>{n.oninput=m,n.onchange=()=>{n.value=String(k(Math.round(+n.value),+n.min,+n.max)),m()}}),m()}S(document.getElementById("scoreDemo"));})();
+</script>
+</body>
+</html>
